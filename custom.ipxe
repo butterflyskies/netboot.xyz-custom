@@ -1,0 +1,74 @@
+#!ipxe
+###
+### Celastrina — Butterfly Blue custom boot menu
+### https://github.com/butterflysky/butterfly-ublue
+###
+### Loaded by netboot.xyz via: set github_user butterflyskies
+###
+
+# Network parameters (same pattern as fedora.ipxe)
+isset ${dhcp-server} && set ipparam ip=dhcp || set ipparam ip=${ip}::${gateway}:${netmask}:::none nameserver=${dns}
+set ipparam BOOTIF=${netX/mac} ${ipparam}
+
+set fedora_release 43
+
+:custom
+clear custom_choice
+isset ${luks_pass} && set luks_display [set] || set luks_display [not set]
+isset ${tang_url} && set tang_display ${tang_url} || set tang_display [skip]
+
+menu Celastrina - Butterfly Blue
+item --gap Install:
+item celastrina-laptop ${space} Celastrina Laptop (graphical)
+item celastrina-laptop-text ${space} Celastrina Laptop (text mode)
+item --gap Configuration:
+item set_luks_pass ${space} LUKS passphrase: ${luks_display}
+item set_tang_url ${space} Tang server URL: ${tang_display}
+item --gap
+item custom_exit ${space} Return to main menu
+choose custom_choice || goto custom_exit
+echo ${cls}
+goto ${custom_choice}
+goto custom_exit
+
+:set_luks_pass
+echo -n Enter LUKS passphrase:${space} && read luks_pass
+echo -n Confirm LUKS passphrase:${space} && read luks_pass_confirm
+iseq ${luks_pass} ${luks_pass_confirm} && goto custom ||
+echo Passphrases do not match!
+clear luks_pass
+sleep 2
+goto custom
+
+:set_tang_url
+echo -n Tang server URL (empty to skip):${space} && read tang_url
+goto custom
+
+:celastrina-laptop
+set install_mode inst.graphical
+goto celastrina-laptop-boot
+
+:celastrina-laptop-text
+set install_mode inst.text
+goto celastrina-laptop-boot
+
+:celastrina-laptop-boot
+isset ${luks_pass} || goto luks_required
+echo
+echo Booting Celastrina Laptop installer...
+set base_url ${fedora_mirror}/${fedora_base_dir}/releases/${fedora_release}/Everything/x86_64/os
+set ks_url https://raw.githubusercontent.com/butterflysky/butterfly-ublue/main/netboot/ks-laptop.cfg
+imgfree
+kernel ${base_url}/images/pxeboot/vmlinuz inst.repo=${base_url} inst.ks=${ks_url} ${install_mode} celastrina.luks_pass="${luks_pass}" celastrina.tang_url=${tang_url} ${ipparam} initrd=initrd.magic ${cmdline}
+initrd ${base_url}/images/pxeboot/initrd.img
+boot || goto custom_exit
+
+:luks_required
+echo
+echo LUKS passphrase is required — set it from the menu first.
+sleep 3
+goto custom
+
+:custom_exit
+chain utils.ipxe
+exit
