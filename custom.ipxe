@@ -1,7 +1,7 @@
 #!ipxe
 ###
 ### Celastrina — Butterfly Blue custom boot menu
-### https://github.com/butterflysky/butterfly-ublue
+### https://github.com/butterflyskies/celastrina
 ###
 ### Loaded by netboot.xyz via: set github_user butterflyskies
 ###
@@ -57,7 +57,7 @@ isset ${luks_pass} || goto luks_required
 echo
 echo Booting Celastrina Laptop installer...
 set base_url ${fedora_mirror}/${fedora_base_dir}/releases/${fedora_release}/Everything/x86_64/os
-set ks_url https://raw.githubusercontent.com/butterflysky/butterfly-ublue/main/netboot/ks-laptop.cfg
+set ks_url https://raw.githubusercontent.com/butterflyskies/celastrina/main/netboot/ks-laptop.cfg
 imgfree
 kernel ${base_url}/images/pxeboot/vmlinuz inst.repo=${base_url} inst.ks=${ks_url} ${install_mode} celastrina.luks_pass="${luks_pass}" celastrina.tang_url=${tang_url} ${ipparam} initrd=initrd.magic ${cmdline}
 initrd ${base_url}/images/pxeboot/initrd.img
